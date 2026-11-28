@@ -28,7 +28,7 @@ import java.util.LinkedList;
  *  In addition to playing individual samples, standard audio supports
  *  reading, writing, and playing audio files in a variety of standard formats.
  *  <p>
- *  See {@link StdAudioStereo} for a version that supports
+ *  See {@link} for a version that supports
  *  <em>stereo</em> audio (separate left and right channels).
  *  <p>
  *  <b>Getting started.</b>
