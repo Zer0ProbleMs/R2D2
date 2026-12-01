@@ -4,6 +4,8 @@ capable de mémoriser quelles lettres on déjà été lus, et si une
 lettre a déjà été lu, alors on la mémorise avec comme valeur sa fréquence.
  */
 
+import java.util.Scanner;
+
 public class R2D2textToSpeech {
     private static final double FMIN = 150.0;
     private static final double FMAX = 3000.0;
@@ -41,7 +43,20 @@ public class R2D2textToSpeech {
      * @return le tableau des échantillons du signal audio
      */
     private static double[] sonDuTexte(String texte) {
-        throw new RuntimeException();
+        double nbEchantillion = ((double) dureeDuTexteMs(texte) * StdAudio.SAMPLE_RATE) / 1000;
+        double[] son = new double[(int) nbEchantillion];
+
+        int compteur = 0;
+        int pointDepart = 0;
+        while (compteur < texte.length()){
+            double[] sonSymbole = sonDuSymbole(texte.charAt(compteur));
+            for (int i = pointDepart; i < sonSymbole.length + pointDepart; i++)
+                son[i] = sonSymbole[i - pointDepart];
+            pointDepart += sonSymbole.length;
+            compteur++;
+        }
+
+        return son;
     }
 
     /**
@@ -117,14 +132,35 @@ public class R2D2textToSpeech {
     }
 
     private static void Essais(){
-        String texte = "Bonjour, je m'appelle Daris KOKIC, et je suis élève en université de Belfort. NE ME TOUCHEZ PAS, J'AI 18 ANS";
+        Scanner myscan = new Scanner(System.in);
+        String texte;
         String texte2 = "aaaaa";
         String texte3 = "bbbbb";
         char caractère = 'u';
+        String answer;
 
         System.out.println("Durée du symbole " + caractère + " : " + dureeSymboleMs(caractère) + "ms");
         System.out.println("Durée d'un texte de 5 voyelles : " + dureeDuTexteMs(texte2) + "ms");
         System.out.println("Durée d'un texte de 5 consonnes : " + dureeDuTexteMs(texte3) + "ms");
+
+        System.out.println("Veuillez rentrer un texte qui sera transcrit");
+        texte = myscan.nextLine();
+        System.out.println("Durée de votre texte : " + dureeDuTexteMs(texte) + "ms");
+
+        // StdAudio.play(sonDuSymbole(caractère));
+        StdAudio.play(sonDuTexte(texte));
+        System.out.println("Voudriez vous sauvegarder l'audio? oui/non");
+        answer = myscan.next();
+
+        if (answer.equals("oui")){
+            System.out.println("Quelle nom voulez vous lui donner?");
+            answer = myscan.next();
+            System.out.println("Quelle type utiliser? .wav/.au/.aif");
+            answer += myscan.next();
+            StdAudio.save(answer, sonDuTexte(texte));
+        }
+        else
+            System.out.println("C'est pas grave, je t'accepte comme tu es.");
     }
 
     /*************************************
