@@ -20,7 +20,7 @@ public class R2D2speechToText {
 
     public static void main(String[] args) {
         // Le fichier peut être donné en argument, sinon on prend l'exemple
-        String fichier = args.length > 0 ? args[0] : "exemple.wav";
+        String fichier = args.length > 0 ? args[0] : "dARIS.wav";
         double[] signal = StdAudio.read(fichier);
 
         double[][] parties = decouper(signal);
