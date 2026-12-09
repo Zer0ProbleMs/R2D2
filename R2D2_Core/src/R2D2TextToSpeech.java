@@ -1,3 +1,5 @@
+import java.awt.*;
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class R2D2TextToSpeech {
@@ -24,7 +26,8 @@ lettre a déjà été lu, alors on la mémorise avec comme valeur sa fréquence.
 
 
     void main() {
-        essais();
+        // essais();
+        animation("Pourquoi ne pas faire un texte encore plus long quoi?");
     }
 
     /**
@@ -34,24 +37,22 @@ lettre a déjà été lu, alors on la mémorise avec comme valeur sa fréquence.
      * @return le tableau des échantillons du signal audio
      */
     private static double[] sonDuTexte(String texte) {
-        int nbEchantillion = (dureeDuTexteMs(texte) * StdAudio.SAMPLE_RATE) / 1000;
-        int nbEchantillion2 = (PAUSE_ENTRE_LETTRES_MS * StdAudio.SAMPLE_RATE) / 1000;
-        double[] son = new double[nbEchantillion];
+        long dureeMs = dureeDuTexteMs(texte);
+        int nbEchantillons = (int) (dureeMs * StdAudio.SAMPLE_RATE / 1000);
+        int nbEchantillonsPause =
+                PAUSE_ENTRE_LETTRES_MS * StdAudio.SAMPLE_RATE / 1000;
+        double[] son = new double[nbEchantillons];
 
         int compteur = 0;
         int pointDepart = 0;
 
-        while (compteur < texte.length()){
+        while (compteur < texte.length()) {
             double[] sonSymbole = sonDuSymbole(texte.charAt(compteur));
 
-            for (int i = pointDepart; i < sonSymbole.length + pointDepart; i++)
-                son[i] = sonSymbole[i - pointDepart];
-            pointDepart += sonSymbole.length;
+            for (int i = 0; i < sonSymbole.length; i++)
+                son[pointDepart + i] = sonSymbole[i];
 
-            for(int i = pointDepart; i < sonSymbole.length + pointDepart + nbEchantillion2; ++i)
-                son[i] = 0;
-            pointDepart += nbEchantillion2;
-
+            pointDepart += sonSymbole.length + nbEchantillonsPause;
             compteur++;
         }
 
@@ -134,7 +135,6 @@ lettre a déjà été lu, alors on la mémorise avec comme valeur sa fréquence.
         for (int i = 0; i < nbEchantillion; i++)
             sinus[i] = 0.5 * Math.sin(2 * Math.PI * frequence *
                     i / StdAudio.SAMPLE_RATE);
-
         return sinus;
     }
 
@@ -179,4 +179,35 @@ lettre a déjà été lu, alors on la mémorise avec comme valeur sa fréquence.
  *************************************/
 
 // Vous définirez ici les méthodes nécessaires pour l'animation de R2D2
+
+    // Permet de dessiner un trait affecté par le son
+private static void animation(String texte) {
+    StdDraw.setScale(-50, 50);
+    StdDraw.enableDoubleBuffering();
+    Position oeilPos = new Position(0, 0);
+    Position textPos = new Position(0, 40);
+
+    for (int i = 0; i < texte.length(); i++) {
+        char symbole = texte.charAt(i);
+        double freq = frequence(symbole);
+        double taille = dureeSymboleMs(symbole) / 10.0;
+
+        StdDraw.clear();
+        textPos.drawText(Color.black, texte.substring(0, i + 1));
+        if (freq > 0) {
+            double ratio = (freq - FMIN) / (FMAX - FMIN);
+            Color couleur = new Color((int) (255 * ratio), 0,
+                    (int) (255 * (1 - ratio)), (int) (255 * (1 - ratio)));
+            oeilPos.drawCircle(couleur, taille, true);
+        }
+
+        else
+            oeilPos.drawSquare(Color.gray, taille, true);
+
+        StdDraw.show();
+
+        StdAudio.play(sonDuSymbole(symbole));
+        StdDraw.pause(PAUSE_ENTRE_LETTRES_MS);
+    }
+}
 }
